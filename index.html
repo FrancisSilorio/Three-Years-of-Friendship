@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b9d6f2">
+  <meta name="description" content="A little invitation to celebrate three years of friendship.">
+  <title>Three Years of Friendship — A Blue Silk Celebration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="silk silk-one"></div><div class="silk silk-two"></div>
+    <div class="grain"></div><div class="petal-field" id="petalField"></div>
+  </div>
+
+  <header class="topbar">
+    <a class="wordmark" href="#welcome" aria-label="Three years of friendship home">♡ <span>OUR LITTLE STORY</span></a>
+    <div class="top-actions">
+      <button class="icon-button" id="musicToggle" type="button" aria-label="Play background music" title="Music is off">
+        <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </button>
+      <span class="music-label">SOUND</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="welcome screen" id="welcome" aria-labelledby="welcomeTitle">
+      <div class="welcome-inner">
+        <p class="eyebrow reveal">A LITTLE INVITATION FOR SOMEONE SPECIAL</p>
+        <div class="envelope-stage" id="envelopeStage">
+          <div class="envelope-glow"></div>
+          <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open your invitation">
+            <div class="envelope-back"></div>
+            <div class="letter-peek"><span>THREE YEARS</span><small>of friendship</small><b>♡</b></div>
+            <div class="envelope-front"></div>
+            <div class="envelope-flap"></div>
+            <div class="envelope-ribbon ribbon-v"></div>
+            <div class="envelope-ribbon ribbon-h"></div>
+            <div class="seal"><span>♡</span></div>
+            <div class="envelope-shine"></div>
+          </div>
+          <span class="float-star star-a">✧</span><span class="float-star star-b">✦</span>
+          <span class="float-star star-c">✧</span>
+        </div>
+        <p class="event-kicker">A celebration of us</p>
+        <h1 id="welcomeTitle">Three Years<br><em>of Friendship</em></h1>
+        <p class="welcome-copy">Three years, a thousand memories,<br>one beautiful friendship.</p>
+        <button class="primary-button" id="openInvite" type="button">OPEN YOUR INVITATION <span>♡</span></button>
+        <p class="micro-note">TAP TO UNFOLD A LITTLE MAGIC</p>
+      </div>
+      <div class="scroll-cue" aria-hidden="true"><span></span> A STORY IN BLUE</div>
+    </section>
+
+    <section class="invitation section-pad" id="invitation" aria-labelledby="inviteTitle">
+      <div class="section-shell invitation-card reveal">
+        <div class="corner-flower flower-tl" aria-hidden="true">✿</div><div class="corner-flower flower-br" aria-hidden="true">✿</div>
+        <p class="eyebrow">WITH LOVE & A LITTLE SPARKLE</p>
+        <div class="ornament">✧ <span>♡</span> ✧</div>
+        <p class="invite-label">YOU'RE INVITED</p>
+        <p class="to-celebrate">To celebrate</p>
+        <h2 id="inviteTitle">Happy 3 Years<br><em>of Friendship!</em></h2>
+        <p class="invite-quote">“Three years of laughter, memories, adventures, and countless little moments worth remembering. Let's celebrate the beautiful friendship we've shared.”</p>
+        <div class="details-grid">
+          <div><span>DATE</span><strong>December 22, 2026</strong></div>
+          <div><span>TIME</span><strong>6:00 PM</strong></div>
+          <div><span>WHERE</span><strong>Annie's Restobar</strong></div>
+          <div><span>MOTIF</span><strong>Shades of Blue (Silk)</strong></div>
+        </div>
+        <div class="ornament bottom-ornament">— <span>♡</span> —</div>
+        <button class="text-button" data-scroll="#memories" type="button">RELIVE OUR MEMORIES <span>→</span></button>
+      </div>
+    </section>
+
+    <section class="memories section-pad" id="memories" aria-labelledby="memoriesTitle">
+      <div class="section-heading reveal">
+        <p class="eyebrow">A SCRAPBOOK OF US</p>
+        <h2 id="memoriesTitle">Three chapters.<br><em>Countless little moments.</em></h2>
+        <p>Some memories are too lovely to leave tucked away.</p>
+      </div>
+
+      <div class="timeline">
+        <article class="chapter chapter-one reveal">
+          <div class="chapter-copy">
+            <span class="chapter-number">01 / THE BEGINNING</span>
+            <h3>Where it<br><em>all began.</em></h3>
+            <p class="chapter-subtitle">Every beautiful friendship starts somewhere.</p>
+            <p class="chapter-body">A first page, a shared moment, and the beginning of a story that would become something worth celebrating.</p>
+          </div>
+          <button class="photo-card polaroid photo-one" data-photo="photo1" type="button" aria-label="Enlarge the first friendship photograph">
+            <span class="photo-wrap"><img src="assets/images/photo1.jpeg" alt="Our first friendship memory" loading="lazy"></span>
+            <span class="photo-caption">Where our memories began...</span>
+            <span class="tape" aria-hidden="true"></span>
+          </button>
+        </article>
+
+        <div class="timeline-thread" aria-hidden="true"><span>♡</span></div>
+
+        <article class="chapter chapter-two reveal">
+          <button class="photo-card editorial photo-two" data-photo="photo2" type="button" aria-label="Enlarge the second friendship photograph">
+            <span class="photo-wrap"><img src="assets/images/photo2.jpeg" alt="A beautiful continuation of our friendship" loading="lazy"></span>
+            <span class="photo-caption">And look how far we've come.</span>
+            <span class="photo-flower" aria-hidden="true">✿</span>
+          </button>
+          <div class="chapter-copy">
+            <span class="chapter-number">02 / THE JOURNEY</span>
+            <h3>Memories<br><em>that last.</em></h3>
+            <p class="chapter-subtitle">Some moments become memories before we even realize it.</p>
+            <p class="chapter-body">The little things, the laughter, and the moments that stay with us long after they have passed.</p>
+          </div>
+        </article>
+
+        <article class="chapter chapter-three reveal">
+          <div class="chapter-copy centered-copy">
+            <span class="chapter-number">03 / STILL UNFOLDING</span>
+            <h3>Three years<br><em>and counting.</em></h3>
+            <p class="chapter-subtitle">Three years later, and the memories keep growing.</p>
+            <p class="chapter-body">This story is still being written. Here's to all the little adventures, happy surprises, and beautiful chapters still waiting for us.</p>
+            <span class="tiny-heart">♡</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="photo-moment section-pad" aria-label="Our two favorite photographs">
+      <div class="section-heading reveal">
+        <p class="eyebrow">TWO MOMENTS, ONE STORY</p>
+        <h2>Little pieces<br><em>of forever.</em></h2>
+      </div>
+      <div class="photo-pair">
+        <button class="pair-photo pair-first reveal" data-photo="photo1" type="button" aria-label="View first photograph">
+          <img src="assets/images/photo1.jpeg" alt="First friendship photograph" loading="lazy">
+          <span>01 <i>— where it began</i></span>
+        </button>
+        <div class="pair-heart" aria-hidden="true">♡</div>
+        <button class="pair-photo pair-second reveal" data-photo="photo2" type="button" aria-label="View second photograph">
+          <img src="assets/images/photo2.jpeg" alt="Second friendship photograph" loading="lazy">
+          <span>02 <i>— still growing</i></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="closing section-pad" id="closing">
+      <div class="closing-stars" aria-hidden="true">✧　·　✦　　✧　·　✧</div>
+      <div class="closing-content reveal">
+        <p class="eyebrow">A NOTE FROM THE HEART</p>
+        <p class="closing-prelude">AND JUST LIKE THAT...</p>
+        <h2>Three Years<br><em>of Friendship.</em></h2>
+        <div class="closing-rule"><span>♡</span></div>
+        <p class="closing-message">Three years of laughter, countless memories, and a thousand reasons to be grateful.<br><br>Through all the laughter, random adventures, little moments, and unforgettable experiences, I'm thankful that we got to share this journey together.<br><br>Here's to more memories, more adventures, and many more years of friendship.</p>
+        <p class="closing-final">Happy 3 Years<br><em>of Friendship!</em></p>
+        <p class="closing-blessing">To many more years together. <span>💙</span></p>
+        <div class="big-heart" aria-hidden="true">♡</div>
+      </div>
+      <footer>MADE WITH LOVE, FOR A FRIENDSHIP WORTH CELEBRATING. ♡</footer>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Friendship photograph viewer">
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close photograph">×</button>
+    <img id="lightboxImage" src="" alt="">
+    <p id="lightboxCaption"></p>
+  </div>
+
+  <audio id="backgroundMusic" src="assets/audio/background-music.mp3" loop preload="none"></audio>
+  <script src="script.js"></script>
+</body>
+</html>
