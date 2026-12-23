@@ -1,50 +1,65 @@
-// Small, dependency-free interactions for the invitation.
+// Three Years of Friendship — lightweight, accessible interactions.
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reduceMotion = reduceMotionQuery.matches;
 
 const envelopeStage = $('#envelopeStage');
 const envelope = $('#envelope');
 const openButton = $('#openInvite');
 let invitationOpened = false;
+let openTimer = 0;
+
+function scrollToElement(element) {
+  if (!element) return;
+  element.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+}
 
 function openInvitation() {
   if (invitationOpened) return;
   invitationOpened = true;
-  envelopeStage.classList.add('opening');
-  sparkBurst(envelopeStage, 18);
+  envelopeStage?.classList.add('opening');
+  sparkBurst(envelopeStage, 14);
   openButton.disabled = true;
   openButton.textContent = 'A LITTLE MAGIC, UNFOLDING…';
-  window.setTimeout(() => {
-    $('#invitation').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+  openTimer = window.setTimeout(() => {
+    scrollToElement($('#invitation'));
     openButton.disabled = false;
     openButton.innerHTML = 'OPEN YOUR INVITATION <span>♡</span>';
-  }, reduceMotion ? 50 : 1500);
+  }, reduceMotion ? 40 : 1250);
 }
-openButton.addEventListener('click', openInvitation);
-envelope.addEventListener('click', openInvitation);
-envelope.addEventListener('keydown', e => {
-  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openInvitation(); }
+
+openButton?.addEventListener('click', openInvitation);
+envelope?.addEventListener('click', openInvitation);
+envelope?.addEventListener('keydown', event => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    openInvitation();
+  }
 });
 
-$$('[data-scroll]').forEach(button => button.addEventListener('click', () => {
-  const target = $(button.dataset.scroll);
-  if (target) target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-}));
+$$('[data-scroll]').forEach(button => {
+  button.addEventListener('click', () => scrollToElement($(button.dataset.scroll)));
+});
 
-// Reveal content only as it enters the viewport.
-const revealObserver = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
+// Scroll reveals: observe once, then release each element from observation.
+const revealElements = $$('.reveal');
+let revealObserver;
+if ('IntersectionObserver' in window && !reduceMotion) {
+  revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
       entry.target.classList.add('visible');
-      if (entry.target.classList.contains('chapter')) sparkBurst(entry.target, 5);
+      if (entry.target.classList.contains('chapter')) sparkBurst(entry.target, 4);
       revealObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.14, rootMargin: '0px 0px -35px 0px' });
-$$('.reveal').forEach(el => revealObserver.observe(el));
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -8% 0px' });
+  revealElements.forEach(element => revealObserver.observe(element));
+} else {
+  revealElements.forEach(element => element.classList.add('visible'));
+}
 
-// Use exactly the two local photo files. Click any photo frame to enlarge it.
+// Use exactly the two original local photo files throughout the experience.
 const photoData = {
   photo1: { src: 'assets/images/photo1.jpeg', caption: 'Where our memories began...' },
   photo2: { src: 'assets/images/photo2.jpeg', caption: "And look how far we've come." }
@@ -52,32 +67,60 @@ const photoData = {
 const lightbox = $('#lightbox');
 const lightboxImage = $('#lightboxImage');
 const lightboxCaption = $('#lightboxCaption');
-function showPhoto(key) {
+const lightboxClose = $('#lightboxClose');
+let lastFocusedElement = null;
+let previousBodyOverflow = '';
+
+function showPhoto(key, trigger) {
   const photo = photoData[key];
-  if (!photo) return;
+  if (!photo || !lightbox || !lightboxImage) return;
+  lastFocusedElement = trigger || document.activeElement;
+  previousBodyOverflow = document.body.style.overflow;
   lightboxImage.src = photo.src;
   lightboxImage.alt = photo.caption;
   lightboxCaption.textContent = photo.caption;
   lightbox.classList.add('open');
   lightbox.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
-  $('#lightboxClose').focus();
+  lightboxClose?.focus({ preventScroll: true });
 }
+
 function closePhoto() {
+  if (!lightbox?.classList.contains('open')) return;
   lightbox.classList.remove('open');
   lightbox.setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = '';
-  lightboxImage.src = '';
+  document.body.style.overflow = previousBodyOverflow;
+  // Let the close transition finish before clearing the source.
+  window.setTimeout(() => {
+    if (!lightbox.classList.contains('open')) {
+      lightboxImage.removeAttribute('src');
+      lightboxImage.alt = '';
+    }
+  }, reduceMotion ? 0 : 380);
+  if (lastFocusedElement?.isConnected) lastFocusedElement.focus({ preventScroll: true });
 }
-$$('[data-photo]').forEach(button => button.addEventListener('click', () => showPhoto(button.dataset.photo)));
-$('#lightboxClose').addEventListener('click', closePhoto);
-lightbox.addEventListener('click', e => { if (e.target === lightbox) closePhoto(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closePhoto(); });
 
-// Optional music: deliberately no autoplay. Add your own MP3 at the documented path.
+$$('[data-photo]').forEach(button => {
+  button.addEventListener('click', () => showPhoto(button.dataset.photo, button));
+});
+lightboxClose?.addEventListener('click', closePhoto);
+lightbox?.addEventListener('click', event => {
+  if (event.target === lightbox) closePhoto();
+});
+document.addEventListener('keydown', event => {
+  if (!lightbox?.classList.contains('open')) return;
+  if (event.key === 'Escape') closePhoto();
+  if (event.key === 'Tab') {
+    event.preventDefault();
+    lightboxClose?.focus();
+  }
+});
+
+// Optional music: no autoplay; playback starts only after an explicit tap.
 const audio = $('#backgroundMusic');
 const musicToggle = $('#musicToggle');
-musicToggle.addEventListener('click', async () => {
+musicToggle?.addEventListener('click', async () => {
+  if (!audio) return;
   if (audio.paused) {
     try {
       await audio.play();
@@ -94,63 +137,108 @@ musicToggle.addEventListener('click', async () => {
     musicToggle.title = 'Play music';
   }
 });
+audio?.addEventListener('ended', () => {
+  musicToggle?.classList.remove('music-on');
+  musicToggle?.setAttribute('aria-label', 'Play background music');
+});
 
-// Light, occasional petals; fewer on narrow screens and none for reduced motion.
+// Low-count decorative petals; omitted entirely when reduced motion is enabled.
 if (!reduceMotion) {
   const field = $('#petalField');
-  const count = window.matchMedia('(max-width: 700px)').matches ? 7 : 13;
-  for (let i = 0; i < count; i++) {
+  const isNarrow = window.matchMedia('(max-width: 700px)').matches;
+  const count = isNarrow ? 18 : 30;
+  for (let index = 0; index < count; index++) {
     const petal = document.createElement('span');
     petal.className = 'petal';
+    petal.setAttribute('aria-hidden', 'true');
     petal.style.left = `${Math.random() * 100}%`;
-    petal.style.setProperty('--drift', `${Math.random() * 150 - 75}px`);
-    petal.style.animationDuration = `${18 + Math.random() * 18}s`;
-    petal.style.animationDelay = `${-Math.random() * 28}s`;
-    petal.style.opacity = `${.2 + Math.random() * .35}`;
-    field.appendChild(petal);
+    petal.style.setProperty('--drift', `${Math.random() * 110 - 55}px`);
+    petal.style.animationDuration = `${22 + Math.random() * 16}s`;
+    petal.style.animationDelay = `${-Math.random() * 30}s`;
+    petal.style.opacity = `${.16 + Math.random() * .22}`;
+    field?.appendChild(petal);
   }
-}
 
-// Small sparkle burst on intentional interactions, not a constant particle loop.
-function sparkBurst(origin, count = 8) {
-  if (reduceMotion) return;
+  // A second, lightweight layer of tiny blue-white light particles.
+  // They are CSS animated (transform/opacity only) and clipped to the viewport.
+  const dustCount = isNarrow ? 20 : 36;
+  for (let index = 0; index < dustCount; index++) {
+    const dust = document.createElement('span');
+    dust.className = 'dust-particle';
+    dust.setAttribute('aria-hidden', 'true');
+    dust.style.left = `${Math.random() * 100}%`;
+    dust.style.setProperty('--particle-size', `${2 + Math.random() * (isNarrow ? 3 : 4)}px`);
+    dust.style.setProperty('--drift-x', `${Math.random() * 90 - 45}px`);
+    dust.style.setProperty('--duration', `${17 + Math.random() * 19}s`);
+    dust.style.setProperty('--delay', `${-Math.random() * 34}s`);
+    dust.style.setProperty('--particle-opacity', `${.22 + Math.random() * .42}`);
+    field?.appendChild(dust);
+  }
+
+  // Small, section-contained particle showers add depth beyond the page background.
+  // Each scene gets a modest count; all motion is CSS transform/opacity only.
+  const particleScenes = $$('.welcome, .invitation, .memories, .photo-moment, .closing');
+  particleScenes.forEach((scene, sceneIndex) => {
+    const layer = document.createElement('div');
+    layer.className = 'scene-particles';
+    layer.setAttribute('aria-hidden', 'true');
+    const sceneCount = isNarrow ? 7 : 11;
+    for (let i = 0; i < sceneCount; i++) {
+      const particle = document.createElement('span');
+      const kind = i % 5;
+      particle.className = `scene-particle${kind === 1 || kind === 4 ? ' petal-shape' : ''}${kind === 2 ? ' twinkle-shape' : ''}`;
+      if (kind === 2) particle.textContent = i % 2 ? '✧' : '·';
+      particle.style.setProperty('--left', `${Math.random() * 96 + 2}%`);
+      particle.style.setProperty('--size', `${kind === 2 ? 10 + Math.random() * 8 : 2 + Math.random() * 4}px`);
+      particle.style.setProperty('--duration', `${13 + Math.random() * 18}s`);
+      particle.style.setProperty('--delay', `${-Math.random() * 24}s`);
+      particle.style.setProperty('--sway', `${Math.random() * 100 - 50}px`);
+      particle.style.setProperty('--spin', `${Math.random() * 520 - 260}deg`);
+      particle.style.setProperty('--alpha', `${.22 + Math.random() * .34}`);
+      layer.appendChild(particle);
+    }
+    scene.prepend(layer);
+  });
+ }
+
+// Brief interaction sparkles are capped and removed after their animation.
+function sparkBurst(origin, count = 7) {
+  if (reduceMotion || !origin) return;
   const rect = origin.getBoundingClientRect();
-  for (let i = 0; i < count; i++) {
+  const safeCount = Math.min(count, 14);
+  for (let index = 0; index < safeCount; index++) {
     const spark = document.createElement('span');
     spark.className = 'spark';
-    spark.textContent = i % 2 ? '✧' : '·';
+    spark.setAttribute('aria-hidden', 'true');
+    spark.textContent = index % 2 ? '✧' : '·';
     spark.style.left = `${rect.left + rect.width / 2}px`;
     spark.style.top = `${rect.top + rect.height / 2}px`;
-    spark.style.setProperty('--dx', `${Math.random() * 150 - 75}px`);
-    spark.style.setProperty('--dy', `${Math.random() * 130 - 65}px`);
-    spark.style.fontSize = `${10 + Math.random() * 12}px`;
+    spark.style.setProperty('--dx', `${Math.random() * 120 - 60}px`);
+    spark.style.setProperty('--dy', `${Math.random() * 100 - 50}px`);
+    spark.style.fontSize = `${9 + Math.random() * 9}px`;
     document.body.appendChild(spark);
     spark.addEventListener('animationend', () => spark.remove(), { once: true });
   }
 }
-$$('.primary-button, .text-button, .photo-card, .pair-photo').forEach(el => {
-  el.addEventListener('click', () => {
-    if (el.matches('[data-photo]')) return;
-    sparkBurst(el, 6);
-  });
+
+$$('.primary-button, .text-button').forEach(element => {
+  element.addEventListener('click', () => sparkBurst(element, 5));
 });
 
-// Optional desktop-only pointer glimmer; intentionally omitted on touch screens.
-if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion) {
-  let last = 0;
-  document.addEventListener('pointermove', e => {
-    const now = performance.now();
-    if (now - last < 85) return;
-    last = now;
-    const dot = document.createElement('span');
-    dot.className = 'spark';
-    dot.textContent = '✧';
-    dot.style.left = `${e.clientX}px`;
-    dot.style.top = `${e.clientY}px`;
-    dot.style.setProperty('--dx', `${Math.random() * 22 - 11}px`);
-    dot.style.setProperty('--dy', `${-10 - Math.random() * 18}px`);
-    dot.style.fontSize = '10px';
-    document.body.appendChild(dot);
-    dot.addEventListener('animationend', () => dot.remove(), { once: true });
-  }, { passive: true });
+// If the visitor changes their OS motion preference while the page is open,
+// stop decorative motion and reveal any content that was waiting to animate.
+const onMotionPreferenceChange = event => {
+  reduceMotion = event.matches;
+  if (!reduceMotion) return;
+  revealObserver?.disconnect();
+  revealElements.forEach(element => element.classList.add('visible'));
+  $$('.petal, .dust-particle, .spark').forEach(element => element.remove());
+};
+if (typeof reduceMotionQuery.addEventListener === 'function') {
+  reduceMotionQuery.addEventListener('change', onMotionPreferenceChange);
+} else if (typeof reduceMotionQuery.addListener === 'function') {
+  reduceMotionQuery.addListener(onMotionPreferenceChange);
 }
+
+// Avoid a stale pending scroll if the page is navigated away from mid-animation.
+window.addEventListener('pagehide', () => window.clearTimeout(openTimer), { once: true });
